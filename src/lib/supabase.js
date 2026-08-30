@@ -69,9 +69,44 @@ export function explainError(error, context = 'upload') {
   return msg;
 }
 
-// contentType + a long cache header let the CDN serve repeat views instantly and
-// skip content sniffing, which noticeably speeds up video delivery after upload.
-export async function uploadAsset(bucket, file, prefix = '') {
+// Heavy assets (character art, models, videos) live in Cloudflare R2 to keep off
+// Supabase's storage/egress quota. The fan-lab "uploads" bucket stays on Supabase
+// because it accepts anonymous uploads we don't want to expose on R2.
+const R2_BUCKETS = new Set(['characters', 'models', 'videos']);
+
+// Upload to R2 via a short-lived presigned URL minted by /api/r2-presign. The
+// browser PUTs the file straight to R2, so there's no Vercel body-size limit.
+async function uploadToR2(bucket, file, prefix = '') {
+  const path = prefix + Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const contentType = file.type || 'application/octet-stream';
+
+  const { data: { session } } = await supabase.auth.getSession();
+  const token = session?.access_token;
+  if (!token) throw new Error('Session expired — sign out and sign back in, then retry.');
+
+  const res = await fetch('/api/r2-presign', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ bucket, path, contentType })
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(explainError({ message: body.error, status: res.status }, 'upload'));
+  }
+  const { uploadUrl, publicUrl } = await res.json();
+
+  const put = await fetch(uploadUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': contentType },
+    body: file
+  });
+  if (!put.ok) throw new Error(`R2 upload failed (${put.status}). Check the bucket and R2 env vars.`);
+
+  return publicUrl;
+}
+
+// Legacy Supabase Storage upload — still used for the anonymous fan-lab bucket.
+async function uploadToSupabase(bucket, file, prefix = '') {
   const path = prefix + Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
   const { error } = await supabase.storage.from(bucket).upload(path, file, {
     upsert: false,
@@ -81,6 +116,12 @@ export async function uploadAsset(bucket, file, prefix = '') {
   if (error) throw new Error(explainError(error, 'upload'));
   const { data } = supabase.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
+}
+
+// Signature unchanged, so every call site keeps working — routing is by bucket.
+export async function uploadAsset(bucket, file, prefix = '') {
+  if (R2_BUCKETS.has(bucket)) return uploadToR2(bucket, file, prefix);
+  return uploadToSupabase(bucket, file, prefix);
 }
 
 // ---- video (import) ----
