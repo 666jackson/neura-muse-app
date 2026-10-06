@@ -30,6 +30,10 @@ export default function Home() {
   const [introIdx, setIntroIdx] = React.useState(0);
   // ---- reel picker: click a small reel to play it large ----
   const [reelPlayer, setReelPlayer] = React.useState(null);
+  // Reel videos only start downloading once the section is near the viewport, so they
+  // don't steal bandwidth from the hero intro clip on first load.
+  const reelsRef = React.useRef(null);
+  const [reelsNear, setReelsNear] = React.useState(false);
 
   // ---- background soundtrack ----
   const [soundtrack, setSoundtrack] = React.useState(null);
@@ -99,6 +103,15 @@ export default function Home() {
     else { el.pause(); setPlaying(false); }
   };
 
+  React.useEffect(() => {
+    const el = reelsRef.current;
+    if (!el || reelsNear) return;
+    if (!('IntersectionObserver' in window)) { setReelsNear(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setReelsNear(true); }, { rootMargin: '300px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [videos.length, reelsNear]);
+
   // Boot fallback — only when there are no intro clips (otherwise the hero-background clips drive it).
   React.useEffect(() => {
     if (introVideos === null) return;        // wait for the fetch to resolve
@@ -120,6 +133,8 @@ export default function Home() {
   // Intro clips play as the hero BACKGROUND (behind the title), then hand off to the image rotation.
   const playingIntro = !introDone && !!introVideos && introVideos.length > 0;
   const introClip = playingIntro ? introVideos[Math.min(introIdx, introVideos.length - 1)] : null;
+  // Next clip buffers in the background so the hand-off doesn't stall.
+  const nextIntroClip = playingIntro && introIdx + 1 < introVideos.length ? introVideos[introIdx + 1] : null;
   const advanceIntro = () => setIntroIdx((i) => {
     if (i + 1 < introVideos.length) return i + 1;
     setIntroDone(true);
@@ -225,6 +240,11 @@ export default function Home() {
               )}
             </AnimatePresence>
 
+            {nextIntroClip && (
+              <video key={'pre-' + nextIntroClip.id} src={nextIntroClip.video_url} muted playsInline preload="auto"
+                aria-hidden className="hidden" />
+            )}
+
             {/* RGB-split glitch flash (chromatic aberration duplicate of the cover) */}
             {!playingIntro && heroItem && heroItem.cover_image_url && (
               <img src={heroItem.cover_image_url} alt="" aria-hidden
@@ -280,13 +300,13 @@ export default function Home() {
 
       {/* ===== MOTION VIDEO REELS — frameless, titleless, blends into the background ===== */}
       {videos.length > 0 && (
-        <section id="videos" className="w-full px-4 sm:px-6 lg:px-10 py-20">
+        <section id="videos" ref={reelsRef} className="w-full px-4 sm:px-6 lg:px-10 py-20">
           <div className="grid gap-x-8 gap-y-10 md:grid-cols-2">
             {videoSlots.map((v, slot) => (
               <motion.div key={slot + '-' + v.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                 transition={{ duration: 1 }} className="relative aspect-[2/3]">
-                <video key={v.id} src={v.video_url} autoPlay muted playsInline
-                  loop={!rotateVideos}
+                <video key={v.id} src={reelsNear ? v.video_url : undefined} autoPlay muted playsInline
+                  loop={!rotateVideos} preload={reelsNear ? 'auto' : 'none'}
                   onEnded={rotateVideos ? () => onSlotEnded(slot) : undefined}
                   poster={v.poster_url || undefined}
                   className="w-full h-full object-cover object-top" />
@@ -305,9 +325,9 @@ export default function Home() {
                 <button key={v.id} onClick={() => setReelPlayer(v)}
                   className="group relative flex-shrink-0 snap-start w-[46%] sm:w-[30%] lg:w-[calc((100%-4rem)/5)] aspect-[2/3] rounded-xl overflow-hidden border border-white/12 hover:border-ice transition">
                   {v.poster_url ? (
-                    <img src={v.poster_url} alt={v.title} className="absolute inset-0 w-full h-full object-cover object-top" />
+                    <img src={v.poster_url} alt={v.title} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover object-top" />
                   ) : (
-                    <video src={v.video_url} muted playsInline preload="metadata"
+                    <video src={reelsNear ? v.video_url + '#t=0.1' : undefined} muted playsInline preload="metadata"
                       className="absolute inset-0 w-full h-full object-cover object-top" />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-transparent to-transparent" />
