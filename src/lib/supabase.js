@@ -1,7 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Production config is served at runtime by the Worker (/api/config.js, loaded in
+// index.html), so no key is ever baked into a build. Local `vite` dev falls back to .env.
+const runtime = (typeof window !== 'undefined' && window.__NM_CONFIG__) || {};
+const url = runtime.supabaseUrl || import.meta.env.VITE_SUPABASE_URL;
+const anonKey = runtime.supabaseAnonKey || import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 if (!url || !anonKey) {
   console.warn('Missing VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY');
@@ -74,8 +77,10 @@ export function explainError(error, context = 'upload') {
 // because it accepts anonymous uploads we don't want to expose on R2.
 const R2_BUCKETS = new Set(['characters', 'models', 'videos']);
 
-// Upload to R2 via a short-lived presigned URL minted by /api/r2-presign. The
-// browser PUTs the file straight to R2, so there's no Vercel body-size limit.
+// Upload to R2 through the Worker (/api/r2-upload), which checks the caller is an
+// admin and writes via its R2 binding — no R2 credentials anywhere. Worker request
+// bodies are capped at 100MB on the free plan; run `npm run optimize:videos` to shrink
+// big clips afterwards.
 async function uploadToR2(bucket, file, prefix = '') {
   const path = prefix + Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
   const contentType = file.type || 'application/octet-stream';
@@ -84,25 +89,15 @@ async function uploadToR2(bucket, file, prefix = '') {
   const token = session?.access_token;
   if (!token) throw new Error('Session expired — sign out and sign back in, then retry.');
 
-  const res = await fetch('/api/r2-presign', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ bucket, path, contentType })
-  });
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(explainError({ message: body.error, status: res.status }, 'upload'));
-  }
-  const { uploadUrl, publicUrl } = await res.json();
-
-  const put = await fetch(uploadUrl, {
+  const qs = new URLSearchParams({ bucket, path });
+  const res = await fetch('/api/r2-upload?' + qs, {
     method: 'PUT',
-    headers: { 'Content-Type': contentType },
+    headers: { 'Content-Type': contentType, Authorization: `Bearer ${token}` },
     body: file
   });
-  if (!put.ok) throw new Error(`R2 upload failed (${put.status}). Check the bucket and R2 env vars.`);
-
-  return publicUrl;
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(explainError({ message: body.error || `R2 upload failed (${res.status})`, status: res.status }, 'upload'));
+  return body.publicUrl;
 }
 
 // Legacy Supabase Storage upload — still used for the anonymous fan-lab bucket.

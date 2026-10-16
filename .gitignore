@@ -13,3 +13,7 @@ dist
 
 # OS cruft
 .DS_Store
+
+# cloudflare local state / local worker secrets
+.wrangler
+.dev.vars*

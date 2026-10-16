@@ -11,6 +11,8 @@
 </head>
 <body class="bg-[#04050d]">
   <div id="root"></div>
+  <!-- runtime Supabase config from the Worker; 404s harmlessly under `vite` dev -->
+  <script src="/api/config.js"></script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
