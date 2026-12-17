@@ -83,7 +83,9 @@ create table if not exists public.admins (
 );
 
 create or replace function public.is_admin()
-returns boolean language sql stable security definer as $$
+returns boolean language sql stable security definer
+set search_path = ''
+as $$
   select exists (select 1 from public.admins where user_id = auth.uid());
 $$;
 
@@ -131,12 +133,18 @@ create policy "admin write soundtracks" on public.soundtracks
 
 -- Anyone signed-in (or anon) may insert fan uploads; only admins may browse them all.
 create policy "insert uploads" on public.uploads
-  for insert with check (true);
+  for insert with check (
+    (user_id is null or user_id = auth.uid())
+    and char_length(image_url) <= 2048
+    and image_url like 'https://%'
+    and (analysis_result is null or pg_column_size(analysis_result) <= 16384)
+  );
 create policy "admin read uploads" on public.uploads
   for select using (public.is_admin() or user_id = auth.uid());
 
 create policy "admins readable by admins" on public.admins
   for select using (public.is_admin());
+revoke insert, update, delete on public.admins from anon, authenticated;
 
 -- ============ STORAGE BUCKETS ============
 insert into storage.buckets (id, name, public) values
@@ -146,16 +154,26 @@ insert into storage.buckets (id, name, public) values
   ('videos', 'videos', true)
 on conflict (id) do nothing;
 
-create policy "public read character assets" on storage.objects
-  for select using (bucket_id in ('characters', 'models', 'uploads', 'videos'));
+-- No SELECT policy: public buckets serve files by URL without one, and a SELECT
+-- policy would let anyone list every object (including all fan uploads).
+update storage.buckets
+  set file_size_limit = 10485760,
+      allowed_mime_types = array['image/png','image/jpeg','image/webp','image/gif','image/avif']
+  where id = 'uploads';
 create policy "admin write character assets" on storage.objects
   for insert with check (bucket_id in ('characters', 'models', 'videos') and public.is_admin());
 create policy "anyone can add fan uploads" on storage.objects
-  for insert with check (bucket_id = 'uploads');
+  for insert with check (
+    bucket_id = 'uploads'
+    and char_length(name) <= 200
+    and name ~ '^[A-Za-z0-9][A-Za-z0-9._-]*$'
+  );
 
 -- ============ updated_at trigger ============
 create or replace function public.touch_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql
+set search_path = ''
+as $$
 begin new.updated_at = now(); return new; end; $$;
 
 drop trigger if exists characters_touch on public.characters;

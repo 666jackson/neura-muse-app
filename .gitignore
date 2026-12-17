@@ -17,3 +17,6 @@ dist
 # cloudflare local state / local worker secrets
 .wrangler
 .dev.vars*
+
+# claude code local settings
+.claude/settings.local.json

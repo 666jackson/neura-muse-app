@@ -28,7 +28,12 @@ export default function UploadLab({ lang = 'en', onAdd }) {
   };
 
   const handleFiles = (fileList) => {
-    const files = Array.from(fileList || []).filter((f) => f.type && f.type.startsWith('image'));
+    // Mirror the Supabase "uploads" bucket limits (raster images only, 10 MB) so we
+    // don't even try uploads the server will reject. SVG is excluded: it can carry script.
+    const OK = /^image\/(png|jpeg|webp|gif|avif)$/;
+    const files = Array.from(fileList || [])
+      .filter((f) => OK.test(f.type) && f.size <= 10 * 1024 * 1024)
+      .slice(0, 20);
     files.forEach((f, i) => processOne(f, i));
   };
 
@@ -57,7 +62,7 @@ export default function UploadLab({ lang = 'en', onAdd }) {
         <div className="w-12 h-12 border border-ice/60 rotate-45 flex items-center justify-center"><span className="-rotate-45 text-ice text-xl">↥</span></div>
         <div className="font-display text-xs tracking-[0.25em]">DROP CHARACTER IMAGES</div>
         <div className="font-mono text-[9px] tracking-[0.3em] text-chrome/45">SELECT ONE OR MANY</div>
-        <input ref={inputRef} type="file" accept="image/*" multiple hidden
+        <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple hidden
           onChange={(e) => { handleFiles(e.target.files); e.target.value = ''; }} />
       </div>
 

@@ -1,7 +1,7 @@
 # Neura Muse — Cybernetic Character Archive
 
 Cinematic cyber-character archive: public site + admin CMS.
-React + Tailwind + Framer Motion + Supabase (Postgres / Auth / Storage), PWA-ready, deployable to Vercel.
+React + Tailwind + Framer Motion + Supabase (Postgres / Auth / Storage), PWA-ready, deployed on Cloudflare Workers + R2.
 
 ## Setup
 
@@ -23,10 +23,26 @@ React + Tailwind + Framer Motion + Supabase (Postgres / Auth / Storage), PWA-rea
    npm run dev
    ```
 
-4. **Deploy (Vercel)**
-   - Import the repo, framework preset: Vite
-   - Add the two env vars in Vercel Project Settings
-   - SPA rewrite: `vercel.json` included
+4. **Deploy (Cloudflare Workers)** — needs Node.js ≥ 22.12 for wrangler
+   ```
+   npx wrangler secret put SUPABASE_URL
+   npx wrangler secret put SUPABASE_ANON_KEY
+   npx wrangler secret put R2_PUBLIC_BASE
+   npm run deploy
+   ```
+   No key is committed or baked into the build: the Worker serves it at `/api/config.js`.
+
+## Security
+- **Existing projects:** run `supabase/security-hardening.sql` once in the SQL editor
+  (pins `search_path` on SECURITY DEFINER functions, stops anonymous `user_id` spoofing on
+  `uploads`, removes public bucket listing, limits fan uploads to images ≤ 10 MB).
+- Only the Supabase **anon** key ever reaches the browser. The **service_role** key and R2
+  credentials are only for `scripts/` and live in the git-ignored `scripts/.env.migrate`.
+- `/api/r2-upload` requires an admin JWT, same-origin requests, a safe path and an
+  allow-listed media content type (no HTML / SVG / JS).
+- `public/_headers` sets CSP, HSTS, X-Frame-Options and friends on every static asset.
+- Recommended in the Supabase dashboard: Authentication → disable *Allow new users to sign up*
+  (admins are created manually), and enable leaked-password protection.
 
 ## Routes
 - `/` — public archive (reads only `is_public = true` characters)
