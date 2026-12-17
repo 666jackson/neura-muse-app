@@ -60,6 +60,18 @@ export function buildRoster(pool) {
   return fromDb.length ? [...fromDb, ...builtIns] : ARCHETYPES.map(pilotFromArchetype);
 }
 
+// What each art does in THIS game (the Arena copy describes the card effect).
+export const ART_EFFECT = {
+  frost:  { en: 'Clears enemy fire, freezes every foe for 3s and chills them for 7 damage.', zh: '清除敵彈，凍結所有敵人 3 秒並造成 7 點傷害。', ja: '敵弾を消し、全敵を3秒凍結して7ダメージ。' },
+  nova:   { en: 'Clears enemy fire and detonates for 22 damage on everything.', zh: '清除敵彈，全畫面爆發 22 點傷害。', ja: '敵弾を消し、全体に22ダメージの爆発。' },
+  void:   { en: 'Clears enemy fire, 12 damage to all and pulls every shard to you.', zh: '清除敵彈，全體 12 點傷害並吸回所有能量碎片。', ja: '敵弾を消し、全体12ダメージ＋破片を全回収。' },
+  gild:   { en: 'Clears enemy fire, 60 damage to the toughest foe and 9 to the rest.', zh: '清除敵彈，對最強敵人造成 60 點、其餘 9 點傷害。', ja: '敵弾を消し、最強の敵に60、他に9ダメージ。' },
+  aether: { en: 'Clears enemy fire, repairs 2 HP and deals 7 to all.', zh: '清除敵彈，回復 2 格耐久並對全體造成 7 點傷害。', ja: '敵弾を消し、HPを2回復＋全体7ダメージ。' },
+  ignis:  { en: 'Clears enemy fire and raises a 6s shield; 7 damage to all.', zh: '清除敵彈，展開 6 秒護盾並對全體造成 7 點傷害。', ja: '敵弾を消し、6秒のシールド＋全体7ダメージ。' },
+  tide:   { en: 'Clears enemy fire, repairs 1 HP, slows foes for 4s; 9 damage to all.', zh: '清除敵彈，回復 1 格耐久、敵人減速 4 秒並造成 9 點傷害。', ja: '敵弾を消し、HP1回復・4秒減速＋全体9ダメージ。' },
+  flare:  { en: 'Clears enemy fire and triples your fire rate for 5s; 7 damage to all.', zh: '清除敵彈，5 秒內射速三倍並對全體造成 7 點傷害。', ja: '敵弾を消し、5秒間連射3倍＋全体7ダメージ。' }
+};
+
 // ---- best scores -----------------------------------------------------------
 export function readBest() {
   try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}') || {}; } catch { return {}; }

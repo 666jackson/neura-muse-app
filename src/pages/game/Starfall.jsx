@@ -5,7 +5,7 @@ import { useMusePool } from '../../components/oracle/parts.jsx';
 import { ArenaShell, FxLayer, elLabel } from '../../components/game/parts.jsx';
 import { posterStyle } from '../../components/oracle/parts.jsx';
 import {
-  W, H, HP_MAX, ART_MAX, buildRoster, createGame, step, render, canFireArt, bossOf, readBest, saveBest
+  W, H, HP_MAX, ART_MAX, ART_EFFECT, buildRoster, createGame, step, render, canFireArt, bossOf, readBest, saveBest
 } from '../../lib/starfall.js';
 import { ELEMENT_RING } from '../../lib/arts.js';
 
@@ -216,7 +216,7 @@ function Select({ s, lang, roster, idx, setIdx, best, onLaunch }) {
               <div>
                 <div className="font-mono text-[9px] tracking-[0.3em] text-chrome/40 mb-2">{s.art}</div>
                 <div className="font-display text-sm tracking-[0.12em] mb-2" style={{ color: art.color }}>{art.codename}</div>
-                <p className="text-[13px] font-light leading-relaxed text-chrome/65">{art.name[lang] || art.name.en} — {art.desc[lang] || art.desc.en}</p>
+                <p className="text-[13px] font-light leading-relaxed text-chrome/65">{art.name[lang] || art.name.en} — {(ART_EFFECT[art.fx] || art.desc)[lang] || (ART_EFFECT[art.fx] || art.desc).en}</p>
               </div>
             </div>
           </div>
