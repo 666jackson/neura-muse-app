@@ -68,6 +68,7 @@ export const GUI = {
 };
 
 export const GAME_AREAS = [
+  { path: '/starfall', nav: { en: 'STARFALL', zh: '星墜突擊', ja: 'スターフォール' }, badge: 'NEW' },
   { path: '/battle', nav: { en: 'BATTLE', zh: '對戰', ja: 'バトル' }, titleKey: 'titleBattle', noteKey: 'noteBattle' },
   { path: '/arts',   nav: { en: 'ARTS',   zh: '招數特輯', ja: '必殺技' }, titleKey: 'titleArts', noteKey: 'noteArts' }
 ];
@@ -100,14 +101,15 @@ export function ArenaShell({ area, hero = true, children }) {
             {NEXT_LANG_LABEL[lang]}
           </button>
         </div>
-        <nav className="flex items-center gap-1 px-4 lg:px-8 pb-2">
+        <nav className="flex items-center gap-1 overflow-x-auto no-scrollbar px-4 lg:px-8 pb-2">
           {GAME_AREAS.map((a) => {
             const on = location.pathname === a.path;
             return (
               <Link key={a.path} to={a.path}
-                className={'whitespace-nowrap font-mono text-[10px] tracking-[0.2em] px-3.5 py-1.5 rounded-full border transition ' +
+                className={'nm-press whitespace-nowrap font-mono text-[10px] tracking-[0.2em] px-3.5 py-1.5 rounded-full border transition-colors ' +
                   (on ? 'border-ice text-ice bg-ice/10' : 'border-transparent text-chrome/45 hover:text-chrome')}>
                 {a.nav[lang] || a.nav.en}
+                {a.badge && <span className="ml-1.5 align-middle text-[8px] tracking-[0.15em] px-1.5 py-px rounded-full bg-nova/20 text-nova">{a.badge}</span>}
               </Link>
             );
           })}

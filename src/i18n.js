@@ -26,7 +26,8 @@ export const T = {
     importAudio: 'IMPORT AUDIO', removeAudio: 'REMOVE', saveTrack: 'SAVE TRACK',
     musicPlay: 'PLAY SOUNDTRACK', musicPause: 'PAUSE SOUNDTRACK',
     navArchive: 'ARCHIVE', navVideos: 'VIDEOS', navLab: 'LAB', navUpload: 'UPLOAD',
-    introEyebrow: 'INITIALIZING ARCHIVE — SECTOR 07', introFooter: 'CALIBRATING NEURAL LINK'
+    introEyebrow: 'INITIALIZING ARCHIVE — SECTOR 07', introFooter: 'CALIBRATING NEURAL LINK', ctaPlay: 'STARFALL', flyHer: 'FLY HER IN STARFALL',
+    gamesEyebrow: 'PLAYABLE MUSES', gamesTitle: 'GAMES', gamesNote: 'The archive is not just to look at. Pick a muse and take her into battle.', play: 'PLAY', featured: 'FEATURED'
   },
   zh: {
     tagline: '銀河機甲角色實驗室',
@@ -48,7 +49,8 @@ export const T = {
     importAudio: '導入音樂', removeAudio: '移除', saveTrack: '儲存配樂',
     musicPlay: '播放配樂', musicPause: '暫停配樂',
     navArchive: '檔案庫', navVideos: '影片', navLab: '實驗室', navUpload: '上傳',
-    introEyebrow: '正在初始化檔案庫 — 區段 07', introFooter: '神經連結校準中'
+    introEyebrow: '正在初始化檔案庫 — 區段 07', introFooter: '神經連結校準中', ctaPlay: '星墜突擊', flyHer: '駕駛她出擊',
+    gamesEyebrow: '主角們的遊戲', gamesTitle: '遊戲', gamesNote: '檔案庫不只是用來看的。選一位繆斯，帶她上戰場。', play: '開始遊玩', featured: '精選'
   },
   ja: {
     tagline: 'ギャラクシー・アーマー・キャラクターラボ',
@@ -70,7 +72,8 @@ export const T = {
     importAudio: '音源をインポート', removeAudio: '削除', saveTrack: 'トラックを保存',
     musicPlay: 'BGMを再生', musicPause: 'BGMを停止',
     navArchive: 'アーカイブ', navVideos: '映像', navLab: 'ラボ', navUpload: '投稿',
-    introEyebrow: 'アーカイブを初期化中 — セクター 07', introFooter: 'ニューラルリンクを校正中'
+    introEyebrow: 'アーカイブを初期化中 — セクター 07', introFooter: 'ニューラルリンクを校正中', ctaPlay: 'スターフォール', flyHer: 'スターフォールで出撃',
+    gamesEyebrow: 'プレイアブル・ミューズ', gamesTitle: 'ゲーム', gamesNote: 'アーカイブは眺めるだけじゃない。ミューズを選び、戦場へ。', play: 'プレイ', featured: '注目'
   }
 };
 

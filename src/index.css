@@ -2,8 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
-body { margin: 0; background: #04050d; color: #e8ecf4; font-family: 'Space Grotesk', 'Noto Sans TC', sans-serif; }
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; background: #04050d; color: #e8ecf4; font-family: 'Space Grotesk', 'Noto Sans TC', sans-serif;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
+}
 ::selection { background: rgba(125, 211, 252, 0.35); }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+/* anchored sections clear the fixed header */
+section[id] { scroll-margin-top: 72px; }
+
+/* ============ INTERACTION POLISH (make-interfaces-feel-better) ============ */
+/* keyboard focus is always visible, mouse focus never is */
+:focus { outline: none; }
+:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+/* tactile press: one value everywhere (0.96), interruptible CSS transition */
+.nm-press { transition-property: transform, color, background-color, box-shadow, opacity; transition-duration: 160ms; transition-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+.nm-press:active:not(:disabled) { transform: scale(0.96); }
+/* soft edge fade on horizontal scrollers */
+.nm-fade-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 92%, transparent);
+}
+/* scroll cue + falling-star streaks */
+@keyframes nmScrollCue { 0% { transform: translateY(-100%); } 100% { transform: translateY(200%); } }
+.nm-scrollcue { animation: nmScrollCue 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes nmStarfall { 0% { transform: translate3d(0,-120%,0) rotate(18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate3d(-120px,520%,0) rotate(18deg); opacity: 0; } }
+.nm-starfall { animation: nmStarfall 3.6s linear infinite; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -173,7 +199,11 @@ body { margin: 0; background: #04050d; color: #e8ecf4; font-family: 'Space Grote
   .nm-scanline, .nm-scanline-2, .nm-flicker, .nm-glitch, .nm-grid,
   .nm-orb-a, .nm-orb-b, .nm-ken, .nm-marquee, .nm-marquee-fast, .nm-music-spin,
   .nm-gold-frame, .nm-holo-sweep, .nm-ur-rays, .nm-ur-pulse, .nm-radar,
-  .nm-fx-frozen, .nm-fx-shield, .nm-fx-artready, .nm-fx-textglow { animation: none !important; }
+  .nm-fx-frozen, .nm-fx-shield, .nm-fx-artready, .nm-fx-textglow,
+  .nm-scrollcue, .nm-starfall { animation: none !important; }
+  .nm-starfall { display: none; }
+  html { scroll-behavior: auto; }
+  .nm-press:active:not(:disabled) { transform: none; }
   .nm-scanline, .nm-scanline-2, .nm-glitch { display: none; }
   .nm-intro { animation: none; display: none; }
 }
