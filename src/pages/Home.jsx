@@ -1,11 +1,13 @@
 import React from 'react';
-import { motion, AnimatePresence, useScroll, useSpring, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { fetchPublicCharacters, fetchPublicVideos, fetchPublicSoundtrack, fetchIntroVideos } from '../lib/supabase.js';
 import CharacterCard from '../components/CharacterCard.jsx';
 import UploadLab from '../components/UploadLab.jsx';
 import { T, NEXT_LANG_LABEL, nextLang } from '../i18n.js';
-import { DesktopMenu, MobileMenu, useScrollLock, useEscape } from '../components/SiteMenu.jsx';
+import { MobileMenu, useScrollLock, useEscape } from '../components/SiteMenu.jsx';
+import HudHeader from '../components/HudHeader.jsx';
+import Dossier from '../components/Dossier.jsx';
 import GamesShowcase from '../components/GamesShowcase.jsx';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -34,21 +36,7 @@ export default function Home() {
   const reelsRef = React.useRef(null);
   const [reelsNear, setReelsNear] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
-  const [scrolled, setScrolled] = React.useState(false);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 30, restDelta: 0.001 });
-
-  React.useEffect(() => {
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => setScrolled(window.scrollY > 24));
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
-  }, []);
 
   // ---- background soundtrack ----
   const [soundtrack, setSoundtrack] = React.useState(null);
@@ -169,11 +157,9 @@ export default function Home() {
 
   // modal hygiene: Esc closes, the page behind stops scrolling
   const closeActive = React.useCallback(() => setActive(null), []);
-  const closeReel = React.useCallback(() => setReelPlayer(null), []);
   const closeMenu = React.useCallback(() => setMenuOpen(false), []);
-  useScrollLock(!!active || !!reelPlayer);
+  useScrollLock(!!active);
   useEscape(!!active, closeActive);
-  useEscape(!!reelPlayer, closeReel);
 
   const sections = [
     { href: '#videos', label: t.navVideos },
@@ -204,37 +190,8 @@ export default function Home() {
         </div>
       )}
 
-      <header className={'fixed top-0 inset-x-0 z-50 transition-[background-color,box-shadow,padding] duration-300 ' +
-        (scrolled ? 'bg-ink/80 backdrop-blur-xl py-2.5 shadow-[0_1px_0_rgba(255,255,255,0.08)]' : 'bg-gradient-to-b from-ink/70 to-transparent py-4')}>
-        <div className="flex items-center justify-between gap-4 px-5 lg:px-8">
-          <a href="#top" className="font-display tracking-[0.3em] text-sm shrink-0">NEURA MUSE</a>
-
-          {/* Center: page sections + grouped menus (GAMES / ORACLE) */}
-          <nav className="hidden lg:flex items-center gap-1 font-mono text-[10px] tracking-[0.2em] text-chrome/60">
-            {sections.map((sct) => (
-              <a key={sct.href} href={sct.href} className="h-9 flex items-center px-3 rounded-full hover:text-chrome transition-colors">{sct.label}</a>
-            ))}
-            <span className="w-px h-3 bg-white/15 mx-2" />
-            <DesktopMenu lang={lang} characters={characters} />
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <button onClick={toggleLang} className="nm-press h-9 text-[10px] font-mono tracking-widest rounded-full px-4 bg-white/[0.04] hover:bg-white/[0.08] transition-colors" style={{ boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.14)' }}>
-              {NEXT_LANG_LABEL[lang]}
-            </button>
-            <Link to="/starfall" className="nm-press hidden sm:flex h-9 items-center gap-2 text-[10px] font-mono tracking-widest text-ink bg-gradient-to-r from-ice to-nova rounded-full px-4">
-              ▶ {lang === 'zh' ? '星墜突擊' : lang === 'ja' ? 'スターフォール' : 'PLAY STARFALL'}
-            </Link>
-            <a href="/admin/login" className="hidden lg:block text-[10px] font-mono tracking-widest text-chrome/35 hover:text-nova transition-colors px-2">ADMIN</a>
-            <button onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}
-              className="nm-press lg:hidden w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-chrome/80">
-              <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden><path d="M1 1h16M1 6h16M7 11h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-            </button>
-          </div>
-        </div>
-        {/* reading progress */}
-        <motion.div className="absolute left-0 right-0 bottom-0 h-px origin-left bg-gradient-to-r from-ice to-nova" style={{ scaleX: progress }} />
-      </header>
+      <HudHeader lang={lang} t={t} sections={sections} characters={characters}
+        onToggleLang={toggleLang} onOpenMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
 
       <MobileMenu lang={lang} sections={sections} open={menuOpen} onClose={closeMenu} />
 
@@ -331,7 +288,7 @@ export default function Home() {
           <motion.div variants={heroItemV} className="flex flex-wrap justify-center gap-3 sm:gap-4">
             <Link to="/daily" className="nm-press font-display text-xs tracking-[0.25em] px-7 py-4 rounded-xl bg-gradient-to-r from-ice to-nova text-ink shadow-[0_10px_40px_-12px_rgba(125,211,252,0.7)]">{t.ctaDaily}</Link>
             <Link to="/divination" className="nm-press font-display text-xs tracking-[0.25em] px-7 py-4 rounded-xl text-ice bg-ink/30 backdrop-blur hover:bg-ice/10 transition-colors" style={{ boxShadow: 'inset 0 0 0 1px rgba(125,211,252,0.5)' }}>{t.ctaOracle}</Link>
-            <Link to="/starfall" className="nm-press font-display text-xs tracking-[0.25em] px-7 py-4 rounded-xl text-nova bg-ink/30 backdrop-blur hover:bg-nova/10 transition-colors" style={{ boxShadow: 'inset 0 0 0 1px rgba(249,168,212,0.5)' }}>▶ {t.ctaPlay}</Link>
+            <Link to="/chronicle" className="nm-press font-display text-xs tracking-[0.25em] px-7 py-4 rounded-xl text-nova bg-ink/30 backdrop-blur hover:bg-nova/10 transition-colors" style={{ boxShadow: 'inset 0 0 0 1px rgba(249,168,212,0.5)' }}>▶ {t.ctaPlay}</Link>
           </motion.div>
         </motion.div>
 
@@ -369,10 +326,10 @@ export default function Home() {
           {/* ---- horizontally-scrollable reel picker: 5 per row, swipe right, click to play large ---- */}
           <div className="mt-12">
             <div className="font-mono text-[10px] tracking-[0.3em] text-chrome/40 mb-4">{t.pickReel}</div>
-            <div className="nm-fade-x flex gap-4 overflow-x-auto no-scrollbar pb-3 snap-x snap-mandatory">
+            <div className="flex gap-4 overflow-x-auto no-scrollbar pb-3 snap-x snap-mandatory">
               {videos.map((v) => (
                 <button key={v.id} onClick={() => setReelPlayer(v)}
-                  className="nm-press group relative flex-shrink-0 snap-start w-[46%] sm:w-[30%] lg:w-[calc((100%-4rem)/5)] aspect-[2/3] rounded-xl overflow-hidden">
+                  className="group relative flex-shrink-0 snap-start w-[46%] sm:w-[30%] lg:w-[calc((100%-4rem)/5)] aspect-[2/3] rounded-xl overflow-hidden border border-white/12 hover:border-ice transition">
                   {v.poster_url ? (
                     <img src={v.poster_url} alt={v.title} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover object-top" />
                   ) : (
@@ -380,9 +337,8 @@ export default function Home() {
                       className="absolute inset-0 w-full h-full object-cover object-top" />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-transparent to-transparent" />
-                  <div className="absolute inset-0 rounded-xl pointer-events-none transition-shadow duration-200 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] group-hover:shadow-[inset_0_0_0_1px_rgba(125,211,252,0.8)]" />
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                    <span className="w-11 h-11 rounded-full bg-ink/70 backdrop-blur border border-ice/50 flex items-center justify-center text-ice pl-0.5">▶</span>
+                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                    <span className="w-11 h-11 rounded-full bg-ink/70 border border-ice/50 flex items-center justify-center text-ice">▶</span>
                   </div>
                   {v.title && <div className="absolute bottom-2 left-2 right-2 font-mono text-[9px] tracking-[0.2em] text-chrome/80 truncate">{v.title}</div>}
                 </button>
@@ -396,36 +352,24 @@ export default function Home() {
       <AnimatePresence>
         {reelPlayer && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            onClick={() => setReelPlayer(null)} role="dialog" aria-modal="true" aria-label={reelPlayer.title || t.motionReel}
+            onClick={() => setReelPlayer(null)}
             className="fixed inset-0 z-[95] flex items-center justify-center bg-ink/90 backdrop-blur-md px-4 py-10">
-            <motion.div initial={{ scale: 0.96, y: 12, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} exit={{ scale: 0.98, y: 6, opacity: 0 }}
-              transition={{ duration: 0.3, ease: EASE }}
+            <motion.div initial={{ scale: 0.94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.96, opacity: 0 }}
               onClick={(e) => e.stopPropagation()} className="w-full max-w-3xl">
               <video src={reelPlayer.video_url} controls autoPlay playsInline
                 poster={reelPlayer.poster_url || undefined}
                 className="w-full max-h-[78vh] rounded-2xl border border-white/15 bg-ink object-contain" />
               {reelPlayer.title && <div className="mt-3 text-center font-display tracking-[0.2em] text-sm">{reelPlayer.title}</div>}
               <button onClick={() => setReelPlayer(null)}
-                className="nm-press mt-3 mx-auto block font-mono text-[10px] tracking-[0.3em] text-chrome/50 hover:text-ice transition-colors px-4 py-3">✕ CLOSE · ESC</button>
+                className="mt-3 mx-auto block font-mono text-[10px] tracking-[0.3em] text-chrome/50 hover:text-ice transition">✕ CLOSE</button>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <section id="archive" className="max-w-7xl mx-auto px-8 lg:px-20 py-24">
-        <motion.div {...reveal} className="flex items-end justify-between gap-4 mb-10">
-          <h2 className="font-display tracking-[0.25em] text-2xl">{t.secArchive}</h2>
-          {characters.length > 0 && <div className="font-mono text-[10px] tracking-[0.3em] text-chrome/35 tabular-nums">{String(characters.length).padStart(2, '0')} UNITS</div>}
-        </motion.div>
+      <section id="archive" className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24">
         {error && <div className="font-mono text-xs text-red-400 mb-6">SUPABASE ERROR: {error}</div>}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-10">
-          {characters.map((c, i) => (
-            <motion.div key={c.id} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.6, ease: EASE, delay: Math.min(i % 4, 3) * 0.07 }}>
-              <CharacterCard character={c} active={active && active.id === c.id} onSelect={() => setActive(c)} lang={lang} />
-            </motion.div>
-          ))}
-        </div>
+        <Dossier characters={characters} lang={lang} onOpen={setActive} />
       </section>
 
       {/* ===== GAMES — the muses, playable ===== */}
@@ -455,7 +399,7 @@ export default function Home() {
               )}
               <div className="p-8 lg:p-10">
                 <div className="font-display text-2xl tracking-[0.2em] mb-6">{active.name}</div>
-                <Link to="/starfall" className="nm-press inline-flex items-center gap-2 mb-6 font-mono text-[10px] tracking-[0.25em] px-3.5 py-2 rounded-full text-nova bg-nova/10 hover:bg-nova/20 transition-colors">
+                <Link to="/chronicle" className="nm-press inline-flex items-center gap-2 mb-6 font-mono text-[10px] tracking-[0.25em] px-3.5 py-2 rounded-full text-nova bg-nova/10 hover:bg-nova/20 transition-colors">
                   ▶ {t.flyHer}
                 </Link>
                 <dl className="grid grid-cols-2 gap-x-8 text-sm">

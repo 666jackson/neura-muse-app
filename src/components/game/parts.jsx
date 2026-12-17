@@ -68,7 +68,8 @@ export const GUI = {
 };
 
 export const GAME_AREAS = [
-  { path: '/starfall', nav: { en: 'STARFALL', zh: '星墜突擊', ja: 'スターフォール' }, badge: 'NEW' },
+  { path: '/chronicle', nav: { en: 'CHRONICLE', zh: '繆斯戰記', ja: 'クロニクル' }, badge: 'RPG' },
+  { path: '/starfall', nav: { en: 'STARFALL', zh: '星墜突擊', ja: 'スターフォール' } },
   { path: '/battle', nav: { en: 'BATTLE', zh: '對戰', ja: 'バトル' }, titleKey: 'titleBattle', noteKey: 'noteBattle' },
   { path: '/arts',   nav: { en: 'ARTS',   zh: '招數特輯', ja: '必殺技' }, titleKey: 'titleArts', noteKey: 'noteArts' }
 ];

@@ -9,13 +9,18 @@ export const MENU = [
     blurb: { en: 'Play as the muses', zh: '化身主角們親自上陣', ja: 'ミューズとして戦え' },
     items: [
       {
-        path: '/starfall', badge: 'NEW', featured: true,
-        label: { en: 'STARFALL', zh: '星墜突擊', ja: 'スターフォール' },
+        path: '/chronicle', badge: 'NEW RPG', featured: true,
+        label: { en: 'NEURA CHRONICLE', zh: '繆斯戰記', ja: 'ニューラ・クロニクル' },
         desc: {
-          en: 'Arcade sortie — pilot a muse through falling stars and unleash her signature art.',
-          zh: '街機出擊——駕駛主角穿越星雨，釋放她的招牌必殺技。',
-          ja: 'アーケード出撃——ミューズを操り、星の雨の中で必殺技を放て。'
+          en: 'A story RPG — assemble three muses, follow their dialogue, and fight turn-based battles to bring the erased back.',
+          zh: '劇情 RPG——組成三人小隊，跟著主角們的對話推進故事，在回合制戰鬥中奪回被抹去的名字。',
+          ja: 'ストーリーRPG——三人の部隊で物語を進め、ターン制バトルで消された名を取り戻せ。'
         }
+      },
+      {
+        path: '/starfall',
+        label: { en: 'STARFALL', zh: '星墜突擊', ja: 'スターフォール' },
+        desc: { en: 'Arcade shooter mini-game.', zh: '街機射擊小遊戲。', ja: 'アーケードシューティング。' }
       },
       {
         path: '/battle',

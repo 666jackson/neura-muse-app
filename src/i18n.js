@@ -25,8 +25,8 @@ export const T = {
     audioLibrary: 'SOUNDTRACK', manageAudio: 'SOUNDTRACK', newTrack: 'NEW TRACK',
     importAudio: 'IMPORT AUDIO', removeAudio: 'REMOVE', saveTrack: 'SAVE TRACK',
     musicPlay: 'PLAY SOUNDTRACK', musicPause: 'PAUSE SOUNDTRACK',
-    navArchive: 'ARCHIVE', navVideos: 'VIDEOS', navLab: 'LAB', navUpload: 'UPLOAD',
-    introEyebrow: 'INITIALIZING ARCHIVE — SECTOR 07', introFooter: 'CALIBRATING NEURAL LINK', ctaPlay: 'STARFALL', flyHer: 'FLY HER IN STARFALL',
+    navArchive: 'DOSSIER', navVideos: 'VIDEOS', navLab: 'LAB', navUpload: 'UPLOAD',
+    introEyebrow: 'INITIALIZING ARCHIVE — SECTOR 07', introFooter: 'CALIBRATING NEURAL LINK', ctaPlay: 'CHRONICLE', hudPlay: 'DEPLOY', flyHer: 'DEPLOY HER IN CHRONICLE',
     gamesEyebrow: 'PLAYABLE MUSES', gamesTitle: 'GAMES', gamesNote: 'The archive is not just to look at. Pick a muse and take her into battle.', play: 'PLAY', featured: 'FEATURED'
   },
   zh: {
@@ -48,8 +48,8 @@ export const T = {
     audioLibrary: '配樂', manageAudio: '配樂', newTrack: '新增配樂',
     importAudio: '導入音樂', removeAudio: '移除', saveTrack: '儲存配樂',
     musicPlay: '播放配樂', musicPause: '暫停配樂',
-    navArchive: '檔案庫', navVideos: '影片', navLab: '實驗室', navUpload: '上傳',
-    introEyebrow: '正在初始化檔案庫 — 區段 07', introFooter: '神經連結校準中', ctaPlay: '星墜突擊', flyHer: '駕駛她出擊',
+    navArchive: '人物誌', navVideos: '影片', navLab: '實驗室', navUpload: '上傳',
+    introEyebrow: '正在初始化檔案庫 — 區段 07', introFooter: '神經連結校準中', ctaPlay: '繆斯戰記', hudPlay: '出擊', flyHer: '帶她進入繆斯戰記',
     gamesEyebrow: '主角們的遊戲', gamesTitle: '遊戲', gamesNote: '檔案庫不只是用來看的。選一位繆斯，帶她上戰場。', play: '開始遊玩', featured: '精選'
   },
   ja: {
@@ -71,8 +71,8 @@ export const T = {
     audioLibrary: 'BGM', manageAudio: 'BGM', newTrack: '新規トラック',
     importAudio: '音源をインポート', removeAudio: '削除', saveTrack: 'トラックを保存',
     musicPlay: 'BGMを再生', musicPause: 'BGMを停止',
-    navArchive: 'アーカイブ', navVideos: '映像', navLab: 'ラボ', navUpload: '投稿',
-    introEyebrow: 'アーカイブを初期化中 — セクター 07', introFooter: 'ニューラルリンクを校正中', ctaPlay: 'スターフォール', flyHer: 'スターフォールで出撃',
+    navArchive: '人物誌', navVideos: '映像', navLab: 'ラボ', navUpload: '投稿',
+    introEyebrow: 'アーカイブを初期化中 — セクター 07', introFooter: 'ニューラルリンクを校正中', ctaPlay: 'クロニクル', hudPlay: '出撃', flyHer: 'クロニクルで出撃',
     gamesEyebrow: 'プレイアブル・ミューズ', gamesTitle: 'ゲーム', gamesNote: 'アーカイブは眺めるだけじゃない。ミューズを選び、戦場へ。', play: 'プレイ', featured: '注目'
   }
 };
