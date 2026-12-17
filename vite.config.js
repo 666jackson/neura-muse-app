@@ -7,6 +7,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // /api/* is served by the Worker; never answer it with the cached SPA shell.
+      workbox: { navigateFallbackDenylist: [/^\/api\//] },
       manifest: {
         name: 'Neura Muse — Cybernetic Character Archive',
         short_name: 'Neura Muse',
