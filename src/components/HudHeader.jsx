@@ -146,7 +146,11 @@ export default function HudHeader({ lang, t, sections, characters, onToggleLang,
     return () => window.removeEventListener('keydown', k);
   }, [open]);
 
-  const enterGroup = (id) => { clearTimeout(closeT.current); setOpen(id); setHover(id); };
+  const openedAt = React.useRef(0);
+  const enterGroup = (id) => { clearTimeout(closeT.current); if (open !== id) openedAt.current = Date.now(); setOpen(id); setHover(id); };
+  // A mouse user's hover already opened the panel, so a click that lands right
+  // after must not toggle it shut again; later clicks still toggle.
+  const clickGroup = (id) => { if (open === id && Date.now() - openedAt.current < 600) return; setOpen(open === id ? null : id); };
   const leaveGroup = () => { closeT.current = setTimeout(() => setOpen(null), 160); };
   const units = (characters || []).length;
   const items = [
@@ -200,7 +204,7 @@ export default function HudHeader({ lang, t, sections, characters, onToggleLang,
                 className="relative flex items-center h-10 px-4">{inner}</a>
             ) : (
               <div key={it.key} className="relative" onMouseEnter={() => enterGroup(id)} onMouseLeave={leaveGroup}>
-                <button aria-expanded={isOpen} aria-haspopup="true" onClick={() => setOpen(isOpen ? null : id)} onFocus={() => setHover(id)}
+                <button aria-expanded={isOpen} aria-haspopup="true" onClick={() => clickGroup(id)} onFocus={() => setHover(id)}
                   className="relative flex items-center h-10 px-4">{inner}</button>
                 <AnimatePresence>{isOpen && <Panel group={it.group} lang={lang} characters={characters} onClose={() => setOpen(null)} />}</AnimatePresence>
               </div>
